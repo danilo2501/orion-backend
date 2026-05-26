@@ -14,16 +14,28 @@ exports.create = async (req, res) => {
     const product = await Product.create(req.body);
     res.status(201).json(product);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ msg: 'Ya existe un producto con ese nombre' });
+    }
+
     res.status(500).json({ msg: 'Error al crear producto', error: err.message });
   }
 };
 
 exports.update = async (req, res) => {
   try {
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
+    );
     if (!product) return res.status(404).json({ msg: 'Producto no encontrado' });
     res.json(product);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ msg: 'Ya existe un producto con ese nombre' });
+    }
+
     res.status(500).json({ msg: 'Error al actualizar', error: err.message });
   }
 };
